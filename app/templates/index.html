@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <title>Gerenciamento de Produtos</title>
+</head>
+<body>
+    <h1>Sistema de Gerenciamento de Produtos</h1>
+    <hr>
+    
+    <h2>Adicionar Novo Produto</h2>
+    <form action="{% url 'adicionar_produto' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome"><br>
+
+        <label for="estoque">Estoque:</label>
+        <input type="number" id="estoque" name="estoque"><br>
+
+        <label for="foto">Foto:</label>
+        <input type="file" id="foto" name="foto" accept="image/*"><br>
+
+        <input type="submit" value="Adicionar Produto">
+    </form>
+    <hr>
+
+    <h2>Catálogo de Produtos</h2>
+    <ul>
+        {% for produto in produtos %}
+            <li>
+                <div class="produto-info">
+                    <strong>{{ produto.nome }}</strong>
+                    <p>Estoque: {{ produto.estoque }} unidades</p>
+                </div>
+                <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}">
+                <form class="produto-form" action="{% url 'vender_produto' produto.id %}" method="POST">
+                    {% csrf_token %}
+                    <input type="number" name="quantidade" min="1" max="{{ produto.estoque }}" required placeholder="Qtd">
+                    <input type="submit" value="Vender">
+                </form>
+                <a href="{% url 'delete_produto' produto.id %}">Excluir Produto</a>
+            </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
